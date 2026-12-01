@@ -1,4 +1,4 @@
-import { openAuthenticatedContext, ORDERS_URL } from "./auth";
+import { launchContext, openAuthenticatedContext, ORDERS_URL } from "./auth";
 import { runSync } from "./sync";
 import { logger } from "./logger";
 
@@ -9,7 +9,7 @@ const fullSync = args.includes("--full");
 async function main() {
   if (loginOnly) {
     logger.info("Opening browser for manual AliExpress login. Close the window when done.");
-    const context = await openAuthenticatedContext({ headless: false });
+    const context = await launchContext({ headless: false });
     const page = context.pages()[0] ?? (await context.newPage());
     if (page.url() === "about:blank") {
       await page.goto(ORDERS_URL, { waitUntil: "domcontentloaded" });

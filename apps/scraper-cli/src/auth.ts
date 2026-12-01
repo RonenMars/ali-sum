@@ -5,12 +5,16 @@ import { logger } from "./logger";
 export const ORDERS_URL = "https://www.aliexpress.com/p/order/index.html";
 const LOGIN_URL = "https://login.aliexpress.com/";
 
+function isLoginUrl(url: string): boolean {
+  return /\/\/login\.aliexpress\.|\/ug-login-page\//.test(url.split("?")[0]);
+}
+
 async function isLoggedIn(context: BrowserContext): Promise<boolean> {
   const page = await context.newPage();
   try {
     await page.goto(ORDERS_URL, { waitUntil: "domcontentloaded", timeout: 30000 });
-    // Login redirects back to a login.aliexpress.com URL when the session is missing/expired.
-    return !page.url().includes("login.aliexpress.com");
+    // AliExpress redirects to a sign-in page when the session is missing/expired.
+    return !isLoginUrl(page.url());
   } finally {
     await page.close();
   }
@@ -34,7 +38,7 @@ async function autoLogin(context: BrowserContext): Promise<void> {
     await page.fill("input[name='loginId']", ALI_USERNAME);
     await page.fill("input[name='password']", ALI_PASSWORD);
     await page.click("button[type='submit']");
-    await page.waitForURL((url) => !url.toString().includes("login.aliexpress.com"), { timeout: 60000 });
+    await page.waitForURL((url) => !isLoginUrl(url.toString()), { timeout: 60000 });
     logger.info("Automatic login succeeded");
   } catch (err) {
     logger.error({ err }, "Automatic login failed");
@@ -44,12 +48,16 @@ async function autoLogin(context: BrowserContext): Promise<void> {
   }
 }
 
-export async function openAuthenticatedContext(options: { headless: boolean }): Promise<BrowserContext> {
+export async function launchContext(options: { headless: boolean }): Promise<BrowserContext> {
   ensureDataDir();
-  const context = await chromium.launchPersistentContext(PROFILE_DIR, {
+  return chromium.launchPersistentContext(PROFILE_DIR, {
     headless: options.headless,
     viewport: { width: 1280, height: 900 },
   });
+}
+
+export async function openAuthenticatedContext(options: { headless: boolean }): Promise<BrowserContext> {
+  const context = await launchContext(options);
 
   if (!(await isLoggedIn(context))) {
     logger.warn("No active AliExpress session found in persistent profile");

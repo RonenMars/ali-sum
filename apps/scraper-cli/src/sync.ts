@@ -28,7 +28,12 @@ export async function runSync(page: Page, options: { fullSync: boolean }): Promi
   const adapter = createPlaywrightAdapter(page);
 
   await page.goto(ORDERS_URL, { waitUntil: "domcontentloaded" });
-  await adapter.waitForSelector(".order-item", 15000);
+  if (!(await adapter.waitForSelector(".order-item", 15000))) {
+    throw new Error(
+      `No orders appeared on ${page.url()}. If this is a sign-in or verification page, ` +
+        "run `npm -w apps/scraper-cli run login` and sync again.",
+    );
+  }
   await dismissDialogs(adapter);
 
   const watermark = options.fullSync ? null : await fetchWatermark();
