@@ -34,7 +34,7 @@ ALI_SUM_HEADED=1 npm -w apps/scraper-cli run sync   # watch it run
 
 ## Env vars
 
-- `ALI_SUM_API_BASE` — defaults to `http://localhost:3000`
+- `ALI_SUM_API_BASE` — defaults to `http://localhost:3000`; set it in the repo-root `.env` (see `.env.example`), shared with the extension build, web and mobile. `apps/scraper-cli/.env` overrides the root file.
 - `ALI_SUM_TOKEN` — API bearer token (overrides `.data/token`)
 - `ALI_SUM_HEADED` — set to `1` to run headed instead of headless
 - `ALI_SUM_ALIEXPRESS_USERNAME` / `ALI_SUM_ALIEXPRESS_PASSWORD` — optional auto-login fallback for headless-only environments; more fragile than the one-time manual `login` flow since AliExpress can still challenge a password login with CAPTCHA/device verification.
