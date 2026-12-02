@@ -1,6 +1,12 @@
 import * as esbuild from "esbuild";
+import { existsSync } from "node:fs";
 
-const API_BASE = process.env.API_BASE || "https://ali-sum.vercel.app";
+// Precedence: shell env > apps/extension/.env > repo-root .env (loadEnvFile never overrides).
+for (const file of [".env", "../../.env"]) {
+  if (existsSync(file)) process.loadEnvFile(file);
+}
+
+const API_BASE = process.env.ALI_SUM_API_BASE || "https://ali-sum.vercel.app";
 const DEV_TOKEN = process.env.DEV_TOKEN || "";
 const watch = process.argv.includes("--watch");
 

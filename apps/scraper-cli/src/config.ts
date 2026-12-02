@@ -5,9 +5,11 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, "..", ".data");
 
-// Load apps/scraper-cli/.env if present; real env vars take precedence.
-const ENV_FILE = join(__dirname, "..", ".env");
-if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
+// Load apps/scraper-cli/.env, then the repo-root .env. loadEnvFile never
+// overrides, so precedence is: shell env > app .env > root .env.
+for (const file of [join(__dirname, "..", ".env"), join(__dirname, "..", "..", "..", ".env")]) {
+  if (existsSync(file)) process.loadEnvFile(file);
+}
 
 export const PROFILE_DIR = join(DATA_DIR, "chrome-profile");
 const TOKEN_FILE = join(DATA_DIR, "token");

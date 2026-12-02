@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
+import { existsSync } from "node:fs";
 import path from "node:path";
+
+// Next loads apps/web/.env itself; also load the repo-root .env for shared
+// values. loadEnvFile never overrides, so apps/web/.env and the shell win.
+const rootEnv = path.join(__dirname, "..", "..", ".env");
+if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
 const nextConfig: NextConfig = {
   experimental: {
