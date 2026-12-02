@@ -51,8 +51,12 @@ export async function fetchWatermark(): Promise<SyncWatermark | null> {
       orderStates,
     };
   } catch (err) {
-    logger.warn({ err }, "Error fetching sync watermark, falling back to full scan");
-    return null;
+    // Network failure means uploads will fail too: stop before scraping.
+    throw new Error(
+      `Cannot reach API at ${API_BASE} (set ALI_SUM_API_BASE, e.g. https://ali-sum.vercel.app): ${
+        (err as Error).cause ?? err
+      }`,
+    );
   }
 }
 
