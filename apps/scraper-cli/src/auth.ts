@@ -59,19 +59,25 @@ export async function launchContext(options: { headless: boolean }): Promise<Bro
 export async function openAuthenticatedContext(options: { headless: boolean }): Promise<BrowserContext> {
   const context = await launchContext(options);
 
-  if (!(await isLoggedIn(context))) {
-    logger.warn("No active AliExpress session found in persistent profile");
-    if (options.headless) {
-      await context.close();
-      logger.error("Cannot auto-login in headless mode without stored session or credentials");
-      throw new Error(
-        "Not logged into AliExpress in the persistent profile. Run `npm run login` (headed) once first, " +
-          "or set ALI_SUM_ALIEXPRESS_USERNAME/PASSWORD to allow headless auto-login.",
-      );
+  // Any throw below must close the browser: an open Chromium keeps the Node
+  // process alive after the error is logged, so a failed run never exits.
+  try {
+    if (!(await isLoggedIn(context))) {
+      logger.warn("No active AliExpress session found in persistent profile");
+      if (options.headless) {
+        logger.error("Cannot auto-login in headless mode without stored session or credentials");
+        throw new Error(
+          "Not logged into AliExpress in the persistent profile. Run `npm run login` (headed) once first, " +
+            "or set ALI_SUM_ALIEXPRESS_USERNAME/PASSWORD to allow headless auto-login.",
+        );
+      }
+      await autoLogin(context);
+    } else {
+      logger.info("Existing AliExpress session found");
     }
-    await autoLogin(context);
-  } else {
-    logger.info("Existing AliExpress session found");
+  } catch (err) {
+    await context.close();
+    throw err;
   }
 
   return context;
